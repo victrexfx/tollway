@@ -23,7 +23,6 @@ describe("scenarioFromArgs", () => {
     [["--"], "x402"],
     [["mpp-charge"], "mpp-charge"],
     [["mpp-channel"], "mpp-channel"],
-    [["high-frequency"], "high-frequency"],
     [["--", "all-models"], "all-models"],
   ])("reads %j as %s", (args, expected) => {
     expect(scenarioFromArgs(args)).toBe(expected);
@@ -61,15 +60,8 @@ describe("runCli", () => {
     expect(run.lines).toContain("All receipts valid: false");
   });
 
-  it("runs the high-frequency demo and prints payments against on-chain transactions", async () => {
-    const run = deps();
-    expect(await runCli(["high-frequency"], run)).toBe(0);
-    expect(run.lines).toContain("Payments: 500, on-chain transactions: 2 (1 open, 1 close)");
-    expect(run.lines).toContain("Receipts valid: true");
-  });
-
   it("refuses the mock-only scenarios outside mock mode", async () => {
-    for (const scenario of ["mpp-charge", "mpp-channel", "high-frequency", "all-models"]) {
+    for (const scenario of ["mpp-charge", "mpp-channel", "all-models"]) {
       const run = deps({ env: {} });
       expect(await runCli([scenario], run)).toBe(1);
       expect(run.errors.join("\n")).toMatch(/mock mode only/);
@@ -80,7 +72,7 @@ describe("runCli", () => {
     const run = deps();
     expect(await runCli(["unknown"], run)).toBe(1);
     expect(run.errors.join("\n")).toMatch(
-      /x402, mpp-charge, mpp-channel, high-frequency, payment-options, all-models/,
+      /x402, mpp-charge, mpp-channel, payment-options, all-models/,
     );
   });
 });
